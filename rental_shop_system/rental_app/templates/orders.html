@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Online Orders</h1>
+        <p>Clients who submit the public form appear here for review.</p>
+    </div>
+    <a class="btn" href="{{ url_for('online_order') }}">Open customer form</a>
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <table>
+        <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Event / Rental window</th>
+            <th>Requested items</th>
+            <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>
+                    <strong>{{ order.customer_name }}</strong><br>
+                    <small>{{ order.phone }}</small>
+                </td>
+                <td>
+                    Event: {{ order.event_date }}<br>
+                    <small>Items needed {{ order.rental_start_date or '—' }} → {{ order.rental_end_date or '—' }}</small>
+                </td>
+                <td>
+                    <ul style="padding-left:1rem;">
+                    {% for item in order.requested_items_list() %}
+                        {% set rate = item.unit_price_per_day if item.unit_price_per_day is defined else item.get('unit_price_per_day') %}
+                        <li>{{ item.name }} × {{ item.quantity }} <small class="muted">(₹{{ rate or 'N/A' }}/day)</small></li>
+                    {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+                        <select name="status">
+                        {% for status in order.STATUS_CHOICES %}
+                            <option value="{{ status }}" {% if status == order.status %}selected{% endif %}>{{ status.title() }}</option>
+                        {% endfor %}
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">No online orders yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

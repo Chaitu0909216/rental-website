@@ -1,0 +1,504 @@
+:root {
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --brand: #2b6cb0;
+    --accent: #ed8936;
+    --text: #1a202c;
+    --muted: #718096;
+    --border: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.05);
+}
+
+.brand {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--brand);
+}
+
+.top-nav nav {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.top-nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.top-nav a.cta {
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #fff;
+}
+
+.page {
+    padding: 2rem;
+}
+
+.grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.inventory-hero {
+    margin-top: 1rem;
+    position: relative;
+}
+
+.hero-slider {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+.hero-slider .slider-track {
+    display: flex;
+    transition: transform 0.4s ease;
+}
+
+.hero-slider .highlight-card {
+    flex: 0 0 100%;
+}
+
+.hero-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.4);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+}
+
+.hero-nav.prev {
+    left: 12px;
+}
+
+.hero-nav.next {
+    right: 12px;
+}
+
+.hero-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.8rem;
+}
+
+.hero-dots button {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border);
+    cursor: pointer;
+}
+
+.hero-dots button.active {
+    background: var(--brand);
+}
+
+.highlight-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 220px;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--border);
+    scroll-snap-align: start;
+    background: linear-gradient(145deg, #fff, #f8fbff);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.highlight-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 18px rgb(15 23 42 / 0.15);
+}
+
+.highlight-photo {
+    flex: 1;
+    background-size: cover;
+    background-position: center;
+    min-height: 140px;
+}
+
+.highlight-text {
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.highlight-text span {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.inventory-gallery {
+    margin-top: 1.5rem;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.9rem;
+}
+
+.gallery-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 0.4rem;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gallery-card img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.gallery-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 18px rgb(15 23 42 / 0.12);
+}
+
+.gallery-text {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0.2rem 0.2rem;
+    gap: 0.15rem;
+}
+
+.gallery-text span {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.available-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.available-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.available-card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.available-info span {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.available-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.available-actions input {
+    flex: 1;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+}
+
+.stock-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 10px rgb(15 23 42 / 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.stock-media {
+    position: relative;
+}
+
+.stock-media img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+}
+
+.stock-media .badge {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+}
+
+.stock-body {
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.stock-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.stock-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.stock-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    gap: 0.2rem;
+}
+
+.stock-form input {
+    width: 100%;
+}
+
+.stock-form button {
+    grid-column: span 2;
+    margin-top: 0.4rem;
+}
+
+.selected-table-wrapper {
+    overflow-x: auto;
+}
+
+.grid.cols-4 {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.grid.cols-2 {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 6px rgb(15 23 42 / 0.05);
+}
+
+.card h2 {
+    margin-top: 0;
+    font-size: 1rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--brand);
+    margin: 0.5rem 0 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem;
+    text-align: left;
+}
+
+th {
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+label {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+input, select, textarea {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+textarea {
+    min-height: 100px;
+}
+
+button, .btn {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+button.secondary, .btn.secondary {
+    background: var(--muted);
+}
+
+.inline-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.inline-form input {
+    width: 100%;
+}
+
+.inline-form button {
+    align-self: flex-start;
+}
+
+.flash-container {
+    margin-bottom: 1rem;
+}
+
+.flash {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    border: 1px solid transparent;
+}
+
+.flash.success {
+    background: #c6f6d5;
+    border-color: #68d391;
+}
+
+.flash.error {
+    background: #fed7d7;
+    border-color: #f56565;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.section-header h1,
+.section-header h2 {
+    margin: 0;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    background: var(--border);
+    color: var(--text);
+    margin-right: 0.3rem;
+}
+
+.status-booked {
+    background: #bee3f8;
+}
+
+.status-out {
+    background: #fefcbf;
+}
+
+.status-returned {
+    background: #c6f6d5;
+}
+
+.status-cancelled {
+    background: #fed7d7;
+}
+
+@media (max-width: 720px) {
+    .top-nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page {
+        padding: 1rem;
+    }
+}

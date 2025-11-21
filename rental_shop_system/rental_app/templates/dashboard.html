@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid cols-4">
+    <div class="card">
+        <h2>Sales Today</h2>
+        <div class="stat-value">₹{{ '%.2f'|format(metrics.revenue_today) }}</div>
+    </div>
+    <div class="card">
+        <h2>Sales (MTD)</h2>
+        <div class="stat-value">₹{{ '%.2f'|format(metrics.revenue_month) }}</div>
+    </div>
+    <div class="card">
+        <h2>Profit (MTD)</h2>
+        <div class="stat-value">₹{{ '%.2f'|format(metrics.profit_month) }}</div>
+    </div>
+    <div class="card">
+        <h2>Active Rentals</h2>
+        <div class="stat-value">{{ metrics.active_contracts }}</div>
+    </div>
+</div>
+
+<div class="grid cols-2" style="margin-top: 1.5rem;">
+    <div class="card">
+        <div class="section-header">
+            <h2>7-Day Sales Trend</h2>
+        </div>
+        <canvas id="salesChart" height="150"></canvas>
+    </div>
+    <div class="card">
+        <h2>Top Rented Items</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in metrics.top_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2">No rentals recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid cols-2" style="margin-top: 1.5rem;">
+    <div class="card">
+        <h2>Busiest Dates</h2>
+        <table>
+            <thead>
+            <tr><th>Date</th><th>Bookings</th></tr>
+            </thead>
+            <tbody>
+            {% for day in metrics.busiest_dates %}
+                <tr>
+                    <td>{{ day.date }}</td>
+                    <td>{{ day.count }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2">Not enough data.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Low Stock Alerts</h2>
+        <table>
+            <thead>
+            <tr><th>Item</th><th>Available</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+            {% for item in metrics.low_stock_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity_available }}</td>
+                    <td>{{ item.quantity_total }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">Inventory looks healthy.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid cols-2" style="margin-top: 1.5rem;">
+    <div class="card">
+        <div class="section-header">
+            <h2>Recent Rentals</h2>
+            <a class="btn" href="{{ url_for('rentals_list') }}">View all</a>
+        </div>
+        <table>
+            <thead>
+            <tr><th>Customer</th><th>Dates</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            {% for rental in recent_rentals %}
+                <tr>
+                    <td>{{ rental.customer.full_name }}</td>
+                    <td>{{ rental.start_date }} → {{ rental.end_date }}</td>
+                    <td><span class="tag status-{{ rental.status }}">{{ rental.status.title() }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">No rentals yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="section-header">
+            <h2>Recent Online Orders</h2>
+            <a class="btn" href="{{ url_for('orders_list') }}">Review</a>
+        </div>
+        <table>
+            <thead>
+            <tr><th>Customer</th><th>Event</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            {% for order in recent_orders %}
+                <tr>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.event_date }}</td>
+                    <td><span class="tag status-{{ order.status }}">{{ order.status.title() }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">No orders yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const ctx = document.getElementById("salesChart");
+    if (!ctx) return;
+    const labels = {{ metrics.sales_trend | map(attribute='date') | list | tojson }};
+    const totals = {{ metrics.sales_trend | map(attribute='total') | list | tojson }};
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels,
+            datasets: [{
+                label: "Revenue",
+                data: totals,
+                borderColor: "#2b6cb0",
+                backgroundColor: "rgba(43, 108, 176, 0.1)",
+                tension: 0.4,
+                fill: true,
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

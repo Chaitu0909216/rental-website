@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Rentals</h1>
+        <p>Every booking is stored with full history for quick lookup.</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+        <a class="btn" href="{{ url_for('new_rental') }}">Record new rental</a>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <table>
+        <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Dates</th>
+            <th>Items</th>
+            <th>Total (₹)</th>
+            <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for rental in rentals %}
+            <tr>
+                <td>
+                    <strong>{{ rental.customer.full_name }}</strong><br>
+                    <small>{{ rental.customer.phone }}</small>
+                </td>
+                <td>
+                    {{ rental.start_date }} → {{ rental.end_date }}<br>
+                    <small>{{ rental.channel|title }}</small>
+                </td>
+                <td>
+                    <ul style="padding-left:1rem; margin:0;">
+                    {% for item in rental.items %}
+                        <li>{{ item.item.name }} × {{ item.quantity }}</li>
+                    {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    ₹{{ '%.2f'|format(rental.total_amount) }}<br>
+                    <small>Profit: ₹{{ '%.2f'|format(rental.estimated_profit) }}</small>
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('update_rental_status', rental_id=rental.id) }}">
+                        <select name="status">
+                        {% for status in rental.STATUS_CHOICES %}
+                            <option value="{{ status }}" {% if status == rental.status %}selected{% endif %}>{{ status.title() }}</option>
+                        {% endfor %}
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">No rentals have been recorded yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

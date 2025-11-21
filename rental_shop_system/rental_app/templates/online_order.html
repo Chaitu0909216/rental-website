@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Online Booking Request</h1>
+        <p>Share this page with clients so they can build their cart and submit preferred dates.</p>
+    </div>
+</div>
+
+<form method="post" id="orderForm">
+    <div class="card" style="margin-top:1rem;">
+        <h3>Contact details</h3>
+        <label>Full name
+            <input name="customer_name" required placeholder="Your name">
+        </label>
+        <label>Phone number
+            <input name="phone" required placeholder="10-digit mobile">
+        </label>
+        <label>Email (optional)
+            <input name="email" type="email" placeholder="name@example.com">
+        </label>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+        <h3>Event & rental window</h3>
+        <label>Event date
+            <input type="date" name="event_date" required>
+        </label>
+        <div class="grid cols-2">
+            <label>Need items from
+                <input type="date" name="rental_start_date" required>
+            </label>
+            <label>Return by
+                <input type="date" name="rental_end_date" required>
+            </label>
+        </div>
+        <label>Notes
+            <textarea name="notes" placeholder="Venue, delivery instructions, preferred setup time"></textarea>
+        </label>
+    </div>
+
+    <div class="card" style="margin-top: 1rem;">
+        <div class="section-header" style="margin-bottom:1rem;">
+            <div>
+                <h3>Available Items & Pricing</h3>
+                <p>Select quantities and click “Add to Request” to build your list.</p>
+            </div>
+        </div>
+        <div class="available-items-grid">
+            {% for item in display_items %}
+                <div class="available-card" data-item-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-available="{{ item.available }}">
+                    {% set image_src = item.image if item.image.startswith('http') else url_for('static', filename=item.image) %}
+                    <img src="{{ image_src }}" alt="{{ item.name }}">
+                    <div class="available-info">
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.available }} available · ₹{{ '%.0f'|format(item.price) }}/day</span>
+                    </div>
+                    <div class="available-actions">
+                        <input type="number" min="1" value="1" max="{{ item.available }}" {% if item.available == 0 %}disabled{% endif %}>
+                        <button type="button" class="btn add-to-request" {% if item.available == 0 %}disabled{% endif %}>Add to request</button>
+                    </div>
+                </div>
+            {% else %}
+                <p>No items published yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+        <div class="section-header" style="margin-bottom:1rem;">
+            <div>
+                <h3>Selected items</h3>
+                <p class="muted" id="selectionHint">Add at least one item to submit.</p>
+            </div>
+        </div>
+        <div class="selected-table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Price / day</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody id="selectedItemsBody">
+                <tr class="empty-row">
+                    <td colspan="4" class="muted">No items selected yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <button type="submit" class="btn" style="margin-top:1rem;">Send request</button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const body = document.getElementById("selectedItemsBody");
+    const hint = document.getElementById("selectionHint");
+    const form = document.getElementById("orderForm");
+
+    function updateEmptyState() {
+        const hasRows = body.querySelectorAll("tr[data-item-id]").length > 0;
+        body.querySelector(".empty-row").style.display = hasRows ? "none" : "";
+        hint.textContent = hasRows ? "You can update quantities below before submitting." : "Add at least one item to submit.";
+    }
+
+    function addOrUpdateRow(itemId, name, price, available, quantity) {
+        let row = body.querySelector(`tr[data-item-id="${itemId}"]`);
+        if (row) {
+            const input = row.querySelector('input[name="quantity"]');
+            input.value = Math.min(available, parseInt(input.value, 10) + quantity);
+            return;
+        }
+        row = document.createElement("tr");
+        row.dataset.itemId = itemId;
+        row.innerHTML = `
+            <td>
+                <input type="hidden" name="item_id" value="${itemId}">
+                ${name}
+            </td>
+            <td>
+                <input type="number" name="quantity" min="1" max="${available}" value="${quantity}">
+            </td>
+            <td>₹${price}/day</td>
+            <td><button type="button" class="btn secondary remove-row">Remove</button></td>
+        `;
+        row.querySelector(".remove-row").addEventListener("click", () => {
+            row.remove();
+            updateEmptyState();
+        });
+        body.appendChild(row);
+    }
+
+    document.querySelectorAll(".available-card").forEach((card) => {
+        const button = card.querySelector(".add-to-request");
+        const qtyInput = card.querySelector('input[type="number"]');
+        button.addEventListener("click", () => {
+            const itemId = card.dataset.itemId;
+            const name = card.dataset.name;
+            const price = parseFloat(card.dataset.price);
+            const available = parseInt(card.dataset.available, 10) || 0;
+            const qty = Math.max(1, Math.min(parseInt(qtyInput.value, 10) || 1, available || 999));
+            addOrUpdateRow(itemId, name, price, available || 999, qty);
+            updateEmptyState();
+        });
+    });
+
+    form.addEventListener("submit", (event) => {
+        if (body.querySelectorAll("tr[data-item-id]").length === 0) {
+            event.preventDefault();
+            alert("Please add at least one item to your request.");
+        }
+    });
+
+    updateEmptyState();
+});
+</script>
+{% endblock %}

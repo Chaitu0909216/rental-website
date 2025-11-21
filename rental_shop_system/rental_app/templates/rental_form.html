@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Record Rental</h1>
+        <p>Everything needed to replace the paper bill book.</p>
+    </div>
+    <a class="btn secondary" href="{{ url_for('rentals_list') }}">Back to list</a>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+    <form method="post" id="rentalForm">
+        <div class="grid cols-2">
+            <div>
+                <h3>Customer</h3>
+                <label>Customer name
+                    <input name="customer_name" required placeholder="Ravi Kumar">
+                </label>
+                <label>Phone
+                    <input name="phone" required placeholder="9876543210">
+                </label>
+                <label>Email
+                    <input name="email" type="email" placeholder="customer@example.com">
+                </label>
+                <label>Address
+                    <textarea name="address" placeholder="Village / town / venue"></textarea>
+                </label>
+            </div>
+            <div>
+                <h3>Rental Details</h3>
+                <label>Start date
+                    <input type="date" name="start_date" required value="{{ today }}">
+                </label>
+                <label>End date
+                    <input type="date" name="end_date" required value="{{ today }}">
+                </label>
+                <label>Status
+                    <select name="status">
+                    {% for status in ['booked','out','returned','cancelled'] %}
+                        <option value="{{ status }}">{{ status.title() }}</option>
+                    {% endfor %}
+                    </select>
+                </label>
+                <label>Channel
+                    <select name="channel">
+                        <option value="walk-in">Walk-in</option>
+                        <option value="online">Online</option>
+                        <option value="phone">Phone</option>
+                    </select>
+                </label>
+                <label>Deposit amount (₹)
+                    <input type="number" name="deposit_amount" min="0" step="0.01" value="0">
+                </label>
+            </div>
+        </div>
+
+        <h3>Items</h3>
+        <div id="itemRows" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;"></div>
+        <button class="btn secondary" type="button" id="addItemRow">+ Add another item</button>
+
+        <label>Notes
+            <textarea name="notes" placeholder="Delivery instructions, on-site contact, etc."></textarea>
+        </label>
+
+        <button type="submit">Save rental</button>
+    </form>
+</div>
+
+<template id="itemRowTemplate">
+    <div class="item-row card">
+        <label>Item
+            <select name="item_id" required>
+                <option value="">Select item</option>
+                {% for item in items %}
+                    <option value="{{ item.id }}">
+                        {{ item.name }} (₹{{ item.rental_price_per_day }} / day, {{ item.quantity_available }} left)
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Quantity
+            <input type="number" name="quantity" min="1" required>
+        </label>
+        <button type="button" class="btn secondary remove-row">Remove</button>
+    </div>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const rowsContainer = document.getElementById("itemRows");
+    const template = document.getElementById("itemRowTemplate");
+    const addBtn = document.getElementById("addItemRow");
+
+    function addRow() {
+        const clone = template.content.firstElementChild.cloneNode(true);
+        clone.querySelector(".remove-row").addEventListener("click", () => clone.remove());
+        rowsContainer.appendChild(clone);
+    }
+
+    addBtn.addEventListener("click", addRow);
+    addRow();
+});
+</script>
+{% endblock %}
